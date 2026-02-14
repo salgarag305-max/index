@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para la enojona</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    background: radial-gradient(circle at top, #1b1b3a, #0f1025);
+    font-family:'Segoe UI', sans-serif;
+    overflow:hidden;
+    color:white;
+}
+
+/* LOGIN */
+.login{
+    position:absolute;
+    width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    background: radial-gradient(circle at top, #1b1b3a, #0f1025);
+    z-index:100;
+}
+
+.login-box{
+    background:#1e1e3f;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 20px 50px rgba(0,0,0,.8);
+    text-align:center;
+    width:90%;
+    max-width:320px;
+}
+
+.login input{
+    display:block;
+    margin:15px auto;
+    padding:12px;
+    width:100%;
+    border:none;
+    border-radius:10px;
+    outline:none;
+}
+
+.login button{
+    padding:12px 25px;
+    width:100%;
+    border:none;
+    border-radius:10px;
+    background:#ff4d6d;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+/* CONTENIDO */
+#contenido{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    height:100%;
+}
+
+/* ESCENA */
+.escena{
+    position:relative;
+    width:100%;
+    display:flex;
+    justify-content:center;
+    margin-bottom:20px;
+}
+
+.contenedor{
+    position:relative;
+    width:300px;
+    height:200px;
+    cursor:pointer;
+    perspective:1000px;
+}
+
+.sobre{
+    position:absolute;
+    bottom:0;
+    width:100%;
+    height:100%;
+    background:linear-gradient(145deg, #ff4d6d, #c9184a);
+    border-radius:0 0 15px 15px;
+    box-shadow:0 15px 35px rgba(0,0,0,0.5);
+    z-index:2;
+}
+
+.solapa{
+    position:absolute;
+    top:0;
+    left:0;
+    width:0;
+    height:0;
+    border-left:150px solid transparent;
+    border-right:150px solid transparent;
+    border-top:110px solid #ff8fa3;
+    transform-origin:top;
+    transition:1s cubic-bezier(.68,-0.6,.25,1.6);
+    z-index:3;
+}
+
+.abierto .solapa{
+    transform:rotateX(180deg);
+    z-index:1;
+}
+
+/* CARTA */
+.carta{
+    position:absolute;
+    bottom:10px;
+    left:50%;
+    transform:translateX(-50%) scaleY(0);
+    transform-origin:bottom;
+    width:270px;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    color:#b1123c;
+    text-align:center;
+    line-height:1.5;
+    font-size:15px;
+    transition:1.2s ease;
+    opacity:0;
+    z-index:2;
+}
+
+.abierto .carta{
+    transform:translate(-50%, -130px) scaleY(1);
+    opacity:1;
+}
+
+/* PLAYER */
+.player{
+    width:90%;
+    max-width:320px;
+    margin-top:20px;
+    border-radius:12px;
+    overflow:hidden;
+}
+
+/* ESTRELLAS */
+.estrella{
+    position:absolute;
+    width:2px;
+    height:2px;
+    background:white;
+    border-radius:50%;
+    opacity:.5;
+    animation:parpadear 2s infinite alternate;
+}
+
+@keyframes parpadear{
+    from{opacity:.2;}
+    to{opacity:1;}
+}
+
+/* PC */
+@media (min-width:600px){
+    .contenedor{
+        width:380px;
+        height:250px;
+    }
+
+    .solapa{
+        border-left:190px solid transparent;
+        border-right:190px solid transparent;
+        border-top:140px solid #ff8fa3;
+    }
+
+    .carta{
+        width:340px;
+        font-size:18px;
+    }
+
+    .abierto .carta{
+        transform:translate(-50%, -200px) scaleY(1);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login" id="login">
+    <div class="login-box">
+        <h2>Acceso Privado 💖</h2>
+        <input type="text" id="usuario" placeholder="Usuario" autocomplete="off">
+        <input type="password" id="clave" placeholder="Contraseña">
+        <button onclick="verificar()">Entrar</button>
+        <div id="error" style="color:#ff8fa3; margin-top:10px;"></div>
+    </div>
+</div>
+
+<div id="contenido">
+    <div class="escena">
+        <div class="contenedor" id="envoltorio">
+            <div class="solapa"></div>
+            <div class="sobre"></div>
+            <div class="carta" id="mensaje"></div>
+        </div>
+    </div>
+
+    <div class="player">
+        <iframe style="border-radius:18px"
+            src="https://open.spotify.com/embed/track/1VhoDw3C8fgncrOliUMmqo?utm_source=generator"
+            width="320"
+            height="90"
+            frameborder="0"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy">
+        </iframe>
+    </div>
+</div>
+
+<script>
+const userCorrecto = "escarlet";
+const passCorrecta = "613";
+
+function verificar(){
+    const user = document.getElementById("usuario").value.toLowerCase();
+    const pass = document.getElementById("clave").value;
+    const error = document.getElementById("error");
+
+    if(user === userCorrecto && pass === passCorrecta){
+        document.getElementById("login").style.display = "none";
+        document.getElementById("contenido").style.display = "flex";
+        crearEstrellas();
+    }else{
+        error.textContent = "Usuario o contraseña incorrectos 💔";
+    }
+}
+
+function crearEstrellas(){
+    for(let i=0; i<80; i++){
+        let e = document.createElement("div");
+        e.className = "estrella";
+        e.style.left = Math.random()*100 + "vw";
+        e.style.top = Math.random()*100 + "vh";
+        e.style.animationDuration = (Math.random()*3+1)+"s";
+        document.body.appendChild(e);
+    }
+}
+
+const texto = `Eres muy importante para mí, ocupas un lugar especial en mi corazón.
+Te amo con todo lo que soy. ✨
+Deseo profundamente que el destino nos permita volver a encontrarnos.
+Cuida mucho de ti, por favor.
+Con todo mi cariño,
+Sebas ❤️`;
+
+let i = 0;
+let abierto = false;
+
+function escribir(){
+    if(i < texto.length){
+        document.getElementById("mensaje").innerHTML +=
+            texto[i] === "\n" ? "<br>" : texto[i];
+        i++;
+        setTimeout(escribir, 50);
+    }
+}
+
+document.getElementById("envoltorio").addEventListener("click", function(){
+    if(!abierto){
+        this.classList.add("abierto");
+        abierto = true;
+        setTimeout(escribir, 1000);
+    }
+});
+</script>
+
+</body>
+</html>
